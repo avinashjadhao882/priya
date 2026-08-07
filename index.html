@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise</title>
+    <style>
+        /* General Styles */
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; /* स्क्रोल बार नको */
+        }
+
+        /* Page 1 Styles */
+        #page1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            text-align: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .question {
+            font-size: 2.5em;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-ho {
+            background-color: #4CAF50; /* हिरवा */
+            color: white;
+        }
+
+        .btn-nahi {
+            background-color: #f44336; /* लाल */
+            color: white;
+        }
+
+        /* Popup Styles */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none; /* सुरुवातीला लपवलेले */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .popup-content h2 {
+            color: #d32f2f;
+            margin-top: 0;
+        }
+
+        .btn-ok {
+            background-color: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        /* Page 2 Styles (Hidden by default) */
+        #page2 {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            display: none; /* सुरुवातीला लपवलेले */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .birthday-text {
+            font-size: 4em;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .name-text {
+            font-size: 2.5em;
+            margin-top: 0;
+        }
+
+        /* Firecracker Animation Canvas */
+        #firecracker-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* क्लिक यावरून आरपार जाण्यासाठी */
+            z-index: 10;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE 1: Question -->
+    <div id="page1">
+        <div class="question">
+            Aaj konta divas ahe, <br> mahiti ahe ka tula..?
+        </div>
+        <div>
+            <button class="btn btn-ho" onclick="showBirthdayPage()">Ho</button>
+            <button class="btn btn-nahi" onclick="showPopup()">Nahi</button>
+        </div>
+    </div>
+
+    <!-- Custom Popup -->
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup-content">
+            <h2>Khot Bolayach Nahi!</h2>
+            <p>Tula नक्कीच माहित आहे, पुन्हा प्रयत्न कर.</p>
+            <button class="btn-ok" onclick="closePopup()">Ok</button>
+        </div>
+    </div>
+
+    <!-- PAGE 2: Birthday Wish (Hidden Initially) -->
+    <div id="page2">
+        <!-- Canvas for firecrackers -->
+        <canvas id="firecracker-canvas"></canvas>
+        
+        <div class="birthday-text">HAPPY BIRTHDAY 🎂🎂🎂</div>
+        <div class="name-text">Priya Ji</div>
+    </div>
+
+    <script>
+        // Page 1 Functions
+        function showPopup() {
+            document.getElementById('popupOverlay').style.display = 'flex';
+        }
+
+        function closePopup() {
+            document.getElementById('popupOverlay').style.display = 'none';
+        }
+
+        function showBirthdayPage() {
+            // Page 1 लपवा
+            document.getElementById('page1').style.display = 'none';
+            // Page 2 दाखवा
+            document.getElementById('page2').style.display = 'flex';
+            // Firecrackers सुरू करा
+            startFirecrackers();
+        }
+
+        // Firecracker Animation Script (Simple version using Canvas)
+        const canvas = document.getElementById('firecracker-canvas');
+        const ctx = canvas.getContext('2d');
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.radius = Math.random() * 2 + 1;
+                this.velocityX = (Math.random() - 0.5) * 15;
+                this.velocityY = (Math.random() - 0.5) * 15;
+                this.friction = 0.95;
+                this.gravity = 0.5;
+                this.opacity = 1;
+                this.life = Math.random() * 30 + 50;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.velocityX *= this.friction;
+                this.velocityY *= this.friction;
+                this.velocityY += this.gravity;
+                this.x += this.velocityX;
+                this.y += this.velocityY;
+                this.opacity -= 1 / this.life;
+            }
+        }
+
+        let particles = [];
+        const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+
+        function createFirework(x, y) {
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]));
+            }
+        }
+
+        function animateFirecrackers() {
+            requestAnimationFrame(animateFirecrackers);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; // मागचे कण पुसण्यासाठी
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                if (particles[i].opacity <= 0) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+        }
+
+        function startFirecrackers() {
+            animateFirecrackers();
+            
+            // दोन्ही बाजूंनी एकापाठोपाठ एक फटाके फुटणे
+            let count = 0;
+            const interval = setInterval(() => {
+                // डावी बाजू
+                createFirework(100, canvas.height / 2);
+                // उजवी बाजू
+                setTimeout(() => {
+                    createFirework(canvas.width - 100, canvas.height / 2);
+                }, 300);
+                
+                count++;
+                if(count > 3) clearInterval(interval); // ३ वेळा फटके फुटतील
+            }, 800);
+        }
+    </script>
+</body>
+</html>
